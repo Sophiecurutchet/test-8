@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sophie Curutchet – Chiropratique & Hypnose</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Nunito", sans-serif;
+        background: #f8f5f2;
+        color: #4a4a4a;
+    }
+
+    header {
+        text-align: center;
+        padding: 25px;
+        background: linear-gradient(145deg, #f7e8ec, #d5e7d4);
+        color: #5f3b44;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+
+    h1 {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 800;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 30px auto;
+        background: white;
+        padding: 25px;
+        border-radius: 25px;
+        box-shadow: 0 4px 25px rgba(0,0,0,0.06);
+        animation: fadeIn 0.6s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    h2.category-title {
+        margin-top: 40px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 22px;
+        color: #7d4d57;
+    }
+
+    .question {
+        background: #faf7f7;
+        border: 1px solid #f0d7dd;
+        border-radius: 18px;
+        padding: 15px;
+        margin: 15px 0;
+    }
+
+    .options {
+        display: flex;
+        gap: 15px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+
+    label {
+        background: #fff;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid #e7e1e1;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+    }
+
+    label:hover {
+        background: #fbeff3;
+        border-color: #eab1c2;
+    }
+
+    input[type="radio"] {
+        margin-right: 5px;
+        transform: scale(1.2);
+    }
+
+    button {
+        display: block;
+        margin: 30px auto;
+        background: #a86c79;
+        color: white;
+        border: none;
+        padding: 14px 25px;
+        border-radius: 15px;
+        font-size: 17px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #8f5965;
+    }
+
+    #results {
+        margin-top: 40px;
+    }
+
+    .scoreBox {
+        padding: 15px;
+        border-radius: 15px;
+        margin: 12px 0;
+        color: white;
+        font-weight: 700;
+    }
+
+    .green  { background: #7cc27c; }
+    .orange { background: #ffb56b; }
+    .red    { background: #e36868; }
+
+    .name-fields {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .name-fields input {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid #d2c7c7;
+        font-size: 16px;
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Sophie Curutchet – Chiropratique & Hypnose</h1>
+    <p>Questionnaire Bien-Être Global</p>
+</header>
+
+<div class="container">
+
+    <!-- Identité patient -->
+    <div class="name-fields">
+        <input type="text" id="prenom" placeholder="Prénom">
+        <input type="text" id="nom" placeholder="Nom">
+    </div>
+
+    <form id="quizForm"></form>
+
+    <button onclick="calculateResults()">Voir mes résultats</button>
+
+    <div id="results"></div>
+
+</div>
+
+<script>
+// ---------------------------------------------------
+// CATEGORIES + QUESTIONS AVEC ICÔNES
+// ---------------------------------------------------
+const categories = {
+    "Digestion 🥗": [
+        "Ballonnements",
+        "Reflux ou brûlures d'estomac",
+        "Constipation",
+        "Transit irrégulier",
+        "Difficulté à digérer les aliments gras",
+        "Envies de sucre fréquentes"
+    ],
+
+    "Sommeil 🌙": [
+        "Difficulté d’endormissement",
+        "Réveils nocturnes",
+        "Sommeil non réparateur"
+    ],
+
+    "Stress & Émotions 💛": [
+        "Stress important",
+        "Changements d’humeur",
+        "Coups de blues",
+        "Perte d’appétit",
+        "Fatigue au réveil"
+    ],
+
+    "Hormonal 🔄": [
+        "Règles douloureuses ou invalidantes",
+        "Syndrome prémenstruel important"
+    ],
+
+    "Système nerveux 🧠": [
+        "Sursauts fréquents",
+        "Hypervigilance",
+        "Peur d’être seul(e)",
+        "Difficulté à se sentir en sécurité",
+        "Tachycardie inexpliquée",
+        "Vertiges",
+        "Maux de tête"
+    ],
+
+    "Mental 💭": [
+        "Difficulté de concentration",
+        "Baisse d’énergie",
+        "Motivation instable"
+    ]
+};
+
+const options = [
+    {label: "Rare / jamais", value: 0},
+    {label: "1–3 fois / mois", value: 1},
+    {label: "1+ fois / semaine", value: 2}
+];
+
+// ---------------------------------------------------
+// GÉNÉRATION DU FORMULAIRE
+// ---------------------------------------------------
+const form = document.getElementById("quizForm");
+
+Object.entries(categories).forEach(([cat, questions]) => {
+    const h = document.createElement("h2");
+    h.className = "category-title";
+    h.textContent = cat;
+    form.appendChild(h);
+
+    questions.forEach((q, index) => {
+        const div = document.createElement("div");
+        div.className = "question";
+        div.innerHTML = `
+            <p>${q}</p>
+            <div class="options">
+                ${options.map(o =>
+                    `<label><input type="radio" name="${cat}_${index}" value="${o.value}">${o.label}</label>`
+                ).join("")}
+            </div>
+        `;
+        form.appendChild(div);
+    });
+});
+
+
+// ---------------------------------------------------
+// CALCUL DES SCORES
+// ---------------------------------------------------
+function calculateResults() {
+    const prenom = document.getElementById("prenom").value.trim();
+    const nom = document.getElementById("nom").value.trim();
+
+    const resultDiv = document.getElementById("results");
+    resultDiv.innerHTML = `<h2>Résultats pour ${prenom || ""} ${nom || ""}</h2>`;
+
+    Object.entries(categories).forEach(([cat, questions]) => {
+        
+        let moderate = 0;   // 1–3 fois par mois
+        let frequent  = 0;  // 1+ fois par semaine
+        let totalAnswered = 0;
+
+        questions.forEach((q, i) => {
+            const input = document.querySelector(`input[name="${cat}_${i}"]:checked`);
+            if (input) {
+                totalAnswered++;
+                const v = Number(input.value);
+
+                if (v === 1) moderate++;
+                if (v === 2) frequent++;
+            }
+        });
+
+        // -------------------------------
+        // NOUVEL ALGORITHME CLINIQUE
+        // -------------------------------
+
+        let color = "green";
+        let label = "Excellent";
+
+        const modRate = moderate / questions.length;
+        const freqRate = frequent / questions.length;
+
+        if (frequent >= 2 || freqRate >= 0.20 || modRate >= 0.30) {
+            color = "red";
+            label = "Nécessite de l’attention";
+        }
+        else if (frequent >= 1 || modRate >= 0.20) {
+            color = "orange";
+            label = "Moyen";
+        }
+
+        resultDiv.innerHTML += `
+            <div class="scoreBox ${color}">
+                <strong>${cat}</strong> : ${label}<br>
+                <small>${moderate} symptômes modérés – ${frequent} symptômes fréquents</small>
+            </div>
+        `;
+    });
+}
